@@ -35,6 +35,7 @@ source_group("" FILES
     src/server.cpp
     src/server.hpp
     src/version.hpp
+    src/vcpkg.json
 )
 
 source_group("filters" FILES
@@ -59,6 +60,7 @@ add_executable(vcpkg-http-cache
     src/server.cpp
     src/server.hpp
     src/version.hpp
+    src/vcpkg.json
 )
 
 target_include_directories(vcpkg-http-cache PRIVATE
