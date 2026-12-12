@@ -2,6 +2,7 @@
     "name": "vcpkg-binary-cache-server",
     "license": "GPL-3.0-or-later",
     "version": "1.0.0",
+    "builtin-baseline": "2e873fa0a7685804126a8de40866dc8643f5a4aa",
     "dependencies": [
         "catch2",
         "cli11",
