@@ -69,7 +69,7 @@ void PersistenceInfo::Save() const
     std::ofstream file(m_Path);
     if (file.is_open())
     {
-        file << json;
+        file << json.dump(4);
         file.close();
     }
 }
