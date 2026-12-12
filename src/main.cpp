@@ -6,6 +6,7 @@
 #include <CLI/CLI.hpp>
 #include <curl/curl.h>
 #include <fmt/core.h>
+#include <fmt/format.h>
 #include <drogon/drogon.h>
 
 #include <fstream>
