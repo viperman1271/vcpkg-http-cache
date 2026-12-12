@@ -1,6 +1,7 @@
 #include "options.hpp"
 
 #include <fmt/core.h>
+#include <fmt/format.h>
 #include <toml.hpp>
 
 #include <iostream>

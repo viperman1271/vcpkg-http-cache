@@ -6,6 +6,7 @@
 
 #include <drogon/HttpResponse.h>
 #include <fmt/core.h>
+#include <fmt/format.h>
 #include <fmt/chrono.h>
 
 #include <algorithm>
@@ -26,6 +27,7 @@ BinaryCacheServer::BinaryCacheServer(const std::string& cacheDir, const std::str
 
     m_PersistenceInfo.SetPersistencePath(persistenceFile);
     m_PersistenceInfo.Load();
+    m_PersistenceInfo.Save();
 
     m_PolicyEngine->Load();
 }
