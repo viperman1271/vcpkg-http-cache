@@ -85,3 +85,6 @@ x86/
 # =====================
 .DS_Store
 Thumbs.db
+
+# Custom vcpkg triplets used by CI
+!triplets/*.cmake

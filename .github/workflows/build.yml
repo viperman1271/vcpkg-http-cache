@@ -28,17 +28,17 @@ jobs:
       #
       # To add more build types (Release, Debug, RelWithDebInfo, etc.) customize the build_type list.
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-24.04, windows-latest]
         build_type: [Release]
         c_compiler: [gcc, clang, cl]
         include:
           - os: windows-latest
             c_compiler: cl
             cpp_compiler: cl
-          - os: ubuntu-latest
+          - os: ubuntu-24.04
             c_compiler: gcc
             cpp_compiler: g++
-          - os: ubuntu-latest
+          - os: ubuntu-24.04
             c_compiler: clang
             cpp_compiler: clang++
         exclude:
@@ -46,7 +46,7 @@ jobs:
             c_compiler: gcc
           - os: windows-latest
             c_compiler: clang
-          - os: ubuntu-latest
+          - os: ubuntu-24.04
             c_compiler: cl
 
     steps:
@@ -140,11 +140,28 @@ jobs:
         -DCMAKE_C_COMPILER=${{ matrix.c_compiler }}
         -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
         -DCMAKE_TOOLCHAIN_FILE=${{ github.workspace }}/vcpkg/scripts/buildsystems/vcpkg.cmake
+        ${{ runner.os == 'Linux' && format('-DVCPKG_OVERLAY_TRIPLETS={0}/triplets -DVCPKG_TARGET_TRIPLET=x64-linux-v2 -DCMAKE_C_FLAGS=-march=x86-64-v2 -DCMAKE_CXX_FLAGS=-march=x86-64-v2', github.workspace) || '' }}
         -S ${{ github.workspace }}
 
     - name: Build
       # Build your program with the given configuration. Note that --config is needed because the default Windows generator is a multi-config generator (Visual Studio generator).
       run: cmake --build ${{ steps.strings.outputs.build-output-dir }} --config ${{ matrix.build_type }} -j4
+
+    - name: Check x86-64 ISA level (Linux)
+      # The server runs on CPUs without AVX2, so the binary must not require more than x86-64-v2.
+      if: runner.os == 'Linux'
+      run: |
+        notes=$(readelf -n ${{ github.workspace }}/bin/vcpkg-http-cache)
+        echo "$notes" | grep -i 'ISA' || true
+        if echo "$notes" | grep -qE 'ISA needed:.*x86-64-v[34]'; then
+          echo "::error::vcpkg-http-cache requires an x86-64 level above v2 (AVX/AVX2)."
+          for lib in ${{ steps.strings.outputs.build-output-dir }}/vcpkg_installed/x64-linux-v2/lib/*.a; do
+            if readelf -n "$lib" 2>/dev/null | grep -qE 'ISA needed:.*x86-64-v[34]'; then
+              echo "::error::$lib requires x86-64-v3 or higher"
+            fi
+          done
+          exit 1
+        fi
 
     - name: Upload Build artifacts
       uses: actions/upload-artifact@v4
@@ -166,17 +183,17 @@ jobs:
       #
       # To add more build types (Release, Debug, RelWithDebInfo, etc.) customize the build_type list.
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-24.04, windows-latest]
         build_type: [Release]
         c_compiler: [gcc, clang, cl]
         include:
           - os: windows-latest
             c_compiler: cl
             cpp_compiler: cl
-          - os: ubuntu-latest
+          - os: ubuntu-24.04
             c_compiler: gcc
             cpp_compiler: g++
-          - os: ubuntu-latest
+          - os: ubuntu-24.04
             c_compiler: clang
             cpp_compiler: clang++
         exclude:
@@ -184,7 +201,7 @@ jobs:
             c_compiler: gcc
           - os: windows-latest
             c_compiler: clang
-          - os: ubuntu-latest
+          - os: ubuntu-24.04
             c_compiler: cl
     needs: build
 
@@ -205,11 +222,11 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ubuntu-latest]
+        os: [ubuntu-24.04]
         build_type: [Release]
         c_compiler: [clang]
         include:
-          - os: ubuntu-latest
+          - os: ubuntu-24.04
             c_compiler: clang
             cpp_compiler: clang++
     needs: [ build, test ]

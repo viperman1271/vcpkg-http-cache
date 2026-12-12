@@ -1,5 +1,7 @@
-# Use an official minimal image Ubuntu as base
-FROM ubuntu:latest
+# Use an official minimal image Ubuntu as base.
+# Pinned to match the ubuntu-24.04 GitHub runner that builds the binary, so the
+# system libraries (libstdc++, glibc) don't change underneath it.
+FROM ubuntu:24.04
 
 # Set the working directory
 WORKDIR /bin
